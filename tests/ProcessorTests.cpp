@@ -9,6 +9,13 @@
 #include "PluginProcessor.h"
 #include "Presets.h"
 
+#if JUCE_WINDOWS
+ #ifndef NOMINMAX
+  #define NOMINMAX
+ #endif
+ #include <windows.h>
+#endif
+
 using namespace access808;
 
 namespace
@@ -369,6 +376,49 @@ TEST_CASE ("Focusing the plugin window focuses a control")
 
     wrapper.removeFromDesktop();
 }
+
+#if JUCE_WINDOWS
+// The real Windows calls a host makes: SetFocus on the plugin's window, or on
+// any child window inside it (the hidden speech window is one), must end on a
+// control.
+TEST_CASE ("Win32 focus on the plugin window or any child reaches a control")
+{
+    auto p = makeProcessor();
+    std::unique_ptr<juce::AudioProcessorEditor> editor (p->createEditor());
+    juce::Component wrapper;
+    wrapper.setSize (editor->getWidth(), editor->getHeight());
+    wrapper.addAndMakeVisible (*editor);
+    wrapper.addToDesktop (0);
+    wrapper.setVisible (true);
+    editor->setVisible (false); // re-show, so the editor prepares its speech window while on screen
+    editor->setVisible (true);
+
+    const auto top = static_cast<HWND> (wrapper.getWindowHandle());
+    REQUIRE (top != nullptr);
+
+    std::vector<HWND> windows { top };
+    EnumChildWindows (top, [] (HWND h, LPARAM l) -> BOOL
+    {
+        reinterpret_cast<std::vector<HWND>*> (l)->push_back (h);
+        return TRUE;
+    }, reinterpret_cast<LPARAM> (&windows));
+    INFO ("windows: " << windows.size());
+
+    for (auto h : windows)
+    {
+        wchar_t cls[128] {};
+        GetClassNameW (h, cls, 128);
+        INFO ("SetFocus on " << juce::String (cls));
+        SetFocus (nullptr);
+        SetFocus (h);
+        auto* focused = juce::Component::getCurrentlyFocusedComponent();
+        REQUIRE (focused != nullptr);
+        REQUIRE ((dynamic_cast<juce::ComboBox*> (focused) != nullptr || dynamic_cast<juce::Slider*> (focused) != nullptr));
+        REQUIRE (GetFocus() == top);
+    }
+    wrapper.removeFromDesktop();
+}
+#endif
 
 int main (int argc, char* argv[])
 {
