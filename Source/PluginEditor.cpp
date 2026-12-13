@@ -305,6 +305,10 @@ Access808Editor::Access808Editor (Access808Processor& p)
     viewport.setViewedComponent (&scaledHolder, false);
     viewport.setScrollBarsShown (true, true);
     viewport.setTitle ("Access808 controls");
+    // A Viewport takes keyboard focus by default, which put a host's focus
+    // (REAPER's F6) on the scroll area, where a screen reader reads nothing.
+    // Without it, focus goes on to the first control.
+    viewport.setWantsKeyboardFocus (false);
     scaledHolder.addAndMakeVisible (content);
 
     // Header for sighted users. Screen readers get the same through the window

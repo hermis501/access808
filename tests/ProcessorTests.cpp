@@ -331,6 +331,45 @@ TEST_CASE ("Editor snapshot", "[.snapshot]")
     WARN ("Saved " << file.getFullPathName() << " (" << editor->getWidth() << " x " << editor->getHeight() << ")");
 }
 
+// When the host moves focus into the plugin window (REAPER's F6), a control
+// must get it: a screen reader reads nothing on the scroll area.
+TEST_CASE ("Focusing the plugin window focuses a control")
+{
+    auto p = makeProcessor();
+    std::unique_ptr<juce::AudioProcessorEditor> editor (p->createEditor());
+    juce::Component wrapper; // like the VST3 wrapper's content component
+    wrapper.setSize (editor->getWidth(), editor->getHeight());
+    wrapper.addAndMakeVisible (*editor);
+    wrapper.addToDesktop (0);
+    wrapper.setVisible (true);
+    auto* peer = wrapper.getPeer();
+    REQUIRE (peer != nullptr);
+
+    // First time: the first control, the preset list.
+    peer->handleFocusGain();
+    auto* focused = juce::Component::getCurrentlyFocusedComponent();
+    REQUIRE (dynamic_cast<juce::ComboBox*> (focused) != nullptr);
+    REQUIRE (focused->getTitle() == "Preset");
+
+    // Back again after the host took focus away: the control used last.
+    juce::Slider* slider = nullptr;
+    std::function<void (juce::Component&)> find = [&] (juce::Component& c)
+    {
+        if (auto* s = dynamic_cast<juce::Slider*> (&c); s != nullptr && slider == nullptr)
+            slider = s;
+        for (auto* child : c.getChildren())
+            find (*child);
+    };
+    find (*editor);
+    REQUIRE (slider != nullptr);
+    slider->grabKeyboardFocus();
+    peer->handleFocusLoss();
+    peer->handleFocusGain();
+    REQUIRE (juce::Component::getCurrentlyFocusedComponent() == slider);
+
+    wrapper.removeFromDesktop();
+}
+
 int main (int argc, char* argv[])
 {
     juce::ScopedJuceInitialiser_GUI juce;
