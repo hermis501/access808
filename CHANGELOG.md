@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- **F6 in REAPER now really focuses the plugin window.** 0.1.1 fixed only
+  part of the problem: REAPER gave focus to a hidden window that the plugin
+  uses to send spoken messages to the screen reader. That window now passes
+  focus on, so F6 lands on the preset list, or on the control you used last.
+
 ## 0.1.1
 
 - **F6 in REAPER now focuses the plugin window.** Focus goes to the first
