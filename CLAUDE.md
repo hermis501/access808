@@ -36,7 +36,7 @@ The installer is built with Inno Setup 6 (`C:/Program Files (x86)/Inno Setup 6/I
 cmake --build build --config Release --target installer          # -> build/installer/Access808-<version>-Windows-Setup.exe
 ```
 
-`build-installer.bat` (repo root, `notests` argument optional) is the user's one-step manual build: configure if needed, plugin, tests, installer. It ends with `pause`. Keep it CRLF and ASCII, and keep its messages plain text, because the user listens to them with a screen reader.
+`build-installer.bat` (repo root, `notests` argument optional) is the user's one-step manual build: configure if needed, plugin, tests, installer. It ends with `pause`. Keep it CRLF and ASCII, and keep its messages plain text, because the user listens to them with a screen reader. `build-quick.bat` is the same without the tests (plugin and installer only), under the same rules.
 
 To test the `reaper-kb.ini` editing without installing anything:
 

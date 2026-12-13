@@ -249,7 +249,8 @@ On Windows, the simplest way to build everything is to run
 `build-installer.bat` (double-click it, or run it from a command prompt). It
 configures the project, builds the plugin, runs the tests, builds the
 installer, and reports each step as it goes. Use `build-installer.bat notests`
-to skip the tests. To build only the installer, which needs Inno Setup 6, run
+to skip the tests, or `build-quick.bat`, which builds only the plugin and the
+installer. To build only the installer, which needs Inno Setup 6, run
 `cmake --build build --config Release --target installer`. This writes
 `build\installer\Access808-<version>-Windows-Setup.exe`. The version comes from
 `project()` in `CMakeLists.txt`.
