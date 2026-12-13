@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- **F6 in REAPER now focuses the plugin window.** Focus goes to the first
+  control, the preset list, so the screen reader reads it. If you press F6
+  to leave and come back, focus returns to the control you used last. Before,
+  focus landed on the window's scroll area and the screen reader read nothing.
+
 ## 0.1.0
 
 First public release.

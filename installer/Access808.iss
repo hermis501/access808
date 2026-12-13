@@ -9,7 +9,7 @@
 ; needs REAPER to be closed.
 
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.1.1"
 #endif
 #ifndef Vst3Dir
   #define Vst3Dir "..\build\Access808_artefacts\Release\VST3\Access808.vst3"
